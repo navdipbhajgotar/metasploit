@@ -1,0 +1,352 @@
+<!--
+Single-file HTML + CSS + JS: Metasploit Master Map (Whimsical-like, deep but exam-safe)
+- This file is exam-prep focused. It avoids step-by-step exploit procedures and keeps answers conceptual.
+- Save as: metasploit-master-map.html
+- Open in browser to use (no build tools required).
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Metasploit Master Map — Single File (Exam Prep)</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--accent:#7c3aed;--accent2:#06b6d4;--glass:rgba(255,255,255,0.04)}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{background:linear-gradient(180deg,#071427 0%,#081124 100%);color:#e6eef6}
+    .app{display:flex;gap:18px;padding:20px;max-width:1200px;margin:18px auto}
+    .panel{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(2,6,23,0.6);flex:1}
+    .left{width:48%;min-width:380px;max-height:82vh;overflow:auto}
+    .right{width:52%;min-width:360px;max-height:82vh;overflow:auto}
+    h1{margin:0;font-size:18px}
+    .node{border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;display:flex;align-items:flex-start;gap:10px}
+    .node .title{font-weight:600}
+    .node .desc{color:var(--muted);font-size:12px}
+    .node:hover{background:var(--glass);transform:translateY(-2px)}
+    .children{margin-left:18px;margin-top:6px}
+    .controls{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+    input.search{background:#071226;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:#dbeafe;width:260px}
+    button.btn{background:linear-gradient(90deg,var(--accent),#4f46e5);border:none;color:white;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .detail-head{display:flex;justify-content:space-between;align-items:center}
+    .detail-title{font-size:16px;margin-bottom:6px}
+    .detail-desc{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .qa{background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:10px;border-radius:10px;margin-top:10px}
+    .q{font-weight:600}
+    .a{color:var(--muted);font-size:13px;margin-top:6px}
+    .pill{display:inline-block;padding:4px 8px;background:rgba(255,255,255,0.03);border-radius:999px;color:var(--muted);font-size:12px}
+    .export{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:8px;color:var(--muted);cursor:pointer}
+    .footer-note{color:var(--muted);font-size:12px;margin-top:12px}
+    /* icons */
+    .toggle{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.02);color:#cfe8ff;font-weight:700;margin-right:6px}
+    .node-row{display:flex;align-items:flex-start;gap:10px}
+    .meta{display:block;color:var(--muted);font-size:12px}
+    /* subtle animations */
+    .fade-in{animation:fade .22s ease-out}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    /* responsive */
+    @media (max-width:900px){.app{flex-direction:column;padding:12px}.left,.right{width:100%;min-width:auto}}
+  </style>
+</head>
+<body>
+  <div style="max-width:1200px;margin:10px auto;color:#cfe8ff;">
+    <h1 style="font-size:20px;font-weight:700;margin-left:18px">Metasploit Master Map — Single-file (Exam & Prep)</h1>
+    <div style="margin-left:18px;color:var(--muted);font-size:13px">Interactive study map — By Mr Navdip as Cyber Nik & Ms Akanksha as Cyber Akanksha</div>
+  </div>
+
+  <div class="app">
+    <div class="panel left">
+      <div class="controls">
+        <input class="search" id="search" placeholder="Search (eg: meterpreter, AES, payload)" />
+        <button class="btn" id="reset">Reset</button>
+        <button class="export" id="export">Export (Print)</button>
+      </div>
+
+      <div id="tree" aria-label="Metasploit tree"></div>
+    </div>
+
+    <div class="panel right">
+      <div class="detail-head">
+        <div>
+          <div class="detail-title" id="detail-title">Select a node</div>
+          <div class="detail-desc" id="detail-desc">Click any node on the left to see focused study notes, 2–3 self-test questions, and important commands/examples for that topic.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="pill">Exam-ready • Conceptual</div>
+        </div>
+      </div>
+
+      <div id="detail-body"></div>
+      <div class="footer-note">Note: For the final 'Exam & Prep Notes' node, a curated set of 1-mark (30) and 2–3 mark (20) questions with concise answers is provided below for revision and quick memorization.</div>
+    </div>
+  </div>
+
+  <script>
+    // Data: deep but exam-safe (no actionable exploit steps)
+    const DATA = {
+      id: 'metasploit', label: 'Metasploit Framework', desc: 'Modular platform for security testing: modules, payloads, post-exploitation.', children: [
+        { id:'overview', label:'Overview & Purpose', desc:'High-level purpose, ethics, authorization notes', questions:['What is the main purpose of Metasploit?','Why is authorization important before testing?'] },
+        { id:'interfaces', label:'Interfaces (msfconsole, msfvenom)', desc:'Ways to interact: search, payload generation, session management', questions:['Name two interfaces of Metasploit.','What is msfvenom used for conceptually?'], children:[
+          { id:'msfconsole', label:'msfconsole', desc:'Primary interactive console to explore modules and sessions', questions:['What is msfconsole?','Name two things you can do in msfconsole.'] },
+          { id:'msfvenom', label:'msfvenom', desc:'Generates payloads and shellcode; supports encoding and output formats', questions:['What is msfvenom used for?','What is the difference between encoding and encryption in payload generation?'] }
+        ]},
+
+        { id:'modules', label:'Modules (Exploit, Payload, Auxiliary, Post)', desc:'Core building blocks; each has a responsibility', questions:['List four types of Metasploit modules.','What is the role of an auxiliary module?'], children:[
+          { id:'exploit', label:'Exploit Module', desc:'Triggers an application or protocol vulnerability to reach code execution', questions:['What is an exploit module?','What high-level inputs does an exploit module typically require?'] },
+          { id:'payloads', label:'Payloads', desc:'Code that runs on a target after successful exploitation', questions:['Define payload in Metasploit.','Why are there staged and stageless payloads?'], children:[
+            { id:'payload_single', label:'Single Payload', desc:'All-in-one payload delivered in a single transfer', questions:['What is a single payload?','When might a single payload be preferred?'] },
+            { id:'payload_staged', label:'Staged Payload', desc:'Small stager first, then larger stage(s) are delivered', questions:['Conceptually, what is staging?','Give an advantage of staging.'] },
+            { id:'payload_stageless', label:'Stageless Payload', desc:'Entire payload delivered at once', questions:['What is stageless payload?','Why might stageless be more reliable on flaky networks?'] }
+          ]},
+          { id:'auxiliary', label:'Auxiliary Modules', desc:'Scanning, fingerprinting, brute-force modules (non-exploit)', questions:['Give two examples of tasks auxiliary modules do.','Why use auxiliary modules before exploiting?'] },
+          { id:'post', label:'Post Exploitation', desc:'Modules run against an active session for enumeration and collection', questions:['What is post-exploitation?','Name a safe, non-actionable goal of post-exploitation.'] }
+        ]},
+
+        { id:'meterpreter', label:'Meterpreter (Post-exploit)', desc:'In-memory payload offering commands and extensions; encrypted transport', questions:['What is Meterpreter conceptually?','Why is an in-memory payload preferred for stealth?'], children:[
+          { id:'mt_design', label:'Design & Features', desc:'Extensible in-memory payload, minimal disk traces, supports extensions', questions:['Name two features of Meterpreter.','What does "in-memory" mean in this context?'] },
+          { id:'mt_crypto', label:'Meterpreter Crypto (high-level)', desc:'Session traffic uses symmetric encryption with keys negotiated securely', questions:['What is the role of symmetric encryption in session transport?','How is a symmetric key typically agreed upon in secure protocols? (high-level)'] }
+        ]},
+
+        { id:'encoders', label:'Encoders & Obfuscation', desc:'Byte transformers to alter payload signatures (not a substitute for encryption)', questions:['Contrast encoder vs encryption.','Why cannot encoders provide true confidentiality?'] },
+
+        { id:'crypto', label:'Cryptography (in Metasploit)', desc:'Algorithms used at a high level: AES, RSA for key negotiation, encoders are obfuscation', questions:['Name two cryptographic primitives mentioned in Metasploit context.','Explain difference between RSA and AES at a high level.'] },
+
+        { id:'opsec', label:'OPSEC & Detection', desc:'How defenders detect payloads; why ethics matter', questions:['What are two common detection signals defenders use?','Why is OPSEC important even during authorized testing?'] },
+
+        // Final node: exam & prep with Q&A
+        { id:'exam', label:'Exam & Prep Notes (1-mark & 2-3 mark Qs)', desc:'Comprehensive quick Q&A for revision (30 x 1-mark with answers, 20 x 2–3 mark Qs with answers)', questions:['What is the best use of this section?','How should you practice these short questions?'] }
+      ]
+    }
+
+    // commands mapping to show in detail pane
+    const COMMANDS = {
+      msfconsole: ['search <term>', 'use <module>', 'show options', 'set RHOST <ip>', 'set PAYLOAD <payload>', 'exploit', 'sessions -i <id>'],
+      msfvenom: ['msfvenom -p <payload> -f <format> -o LHOST=<ip>,LPORT=<port>', 'msfvenom -p <payload> -e x86/shikata_ga_nai -i 3 -f exe > payload.exe'],
+      exploit: ['set RHOST <target>', 'set RPORT <port>', 'set PAYLOAD <payload>', 'show options', 'exploit'],
+      payloads: ['Choose staged vs stageless; configure LHOST/LPORT; test in lab only'],
+      meterpreter: ['sysinfo', 'getuid', 'ps', 'migrate <pid>', 'hashdump (requires SYSTEM)'],
+      encoders: ['Use encoders sparingly; prefer testing not obfuscation for exams'],
+      crypto: ['Explain AES vs RSA; note AES for transport and RSA for key negotiation']
+    }
+
+    // Utility: render tree
+    const treeRoot = document.getElementById('tree')
+    const detailTitle = document.getElementById('detail-title')
+    const detailDesc = document.getElementById('detail-desc')
+    const detailBody = document.getElementById('detail-body')
+    const searchInput = document.getElementById('search')
+    const resetBtn = document.getElementById('reset')
+    const exportBtn = document.getElementById('export')
+
+    // flatten nodes map
+    const flat = {}
+    function buildFlat(n){ flat[n.id]=n; if(n.children) n.children.forEach(c=>buildFlat(c)) }
+    buildFlat(DATA)
+
+    function renderNode(n, container){
+      const el = document.createElement('div')
+      el.className = 'node fade-in'
+
+      // toggle icon
+      const toggle = document.createElement('div')
+      toggle.className = 'toggle'
+      toggle.textContent = (n.children && n.children.length) ? '+' : ''
+
+      const content = document.createElement('div')
+      content.style.flex = '1'
+      content.innerHTML = `<div class="title">${n.label}</div><div class="desc">${n.desc || ''}</div>`
+
+      el.appendChild(toggle)
+      el.appendChild(content)
+      container.appendChild(el)
+
+      // children
+      let childWrap = null
+      if(n.children && n.children.length){
+        childWrap = document.createElement('div')
+        childWrap.className = 'children'
+        childWrap.style.display = 'none' // hide children initially so only root visible
+        n.children.forEach(c=>renderNode(c, childWrap))
+        container.appendChild(childWrap)
+      }
+
+      // click -> select & toggle children
+      el.addEventListener('click', (e)=>{
+        e.stopPropagation(); selectNode(n.id)
+        if(childWrap){
+          const isHidden = childWrap.style.display === 'none'
+          childWrap.style.display = isHidden ? 'block' : 'none'
+          toggle.textContent = isHidden ? '−' : '+'
+        }
+      })
+    }
+
+    function init(){
+      treeRoot.innerHTML = ''
+      renderNode(DATA, treeRoot)
+    }
+    init()
+
+    function clearDetails(){ detailTitle.textContent = 'Select a node'; detailDesc.textContent = 'Click any node on the left to see focused study notes, 2–3 self-test questions, and important commands/examples for that topic.'; detailBody.innerHTML = '' }
+    clearDetails()
+
+    function selectNode(id){
+      const n = flat[id]
+      detailTitle.textContent = n.label
+      detailDesc.textContent = n.desc || ''
+      detailBody.innerHTML = ''
+
+      // short conceptual note
+      const p = document.createElement('div'); p.className='detail-desc'; p.textContent = (n.desc || '')
+      detailBody.appendChild(p)
+
+      // Commands / Examples section (more detail)
+      const cmdWrap = document.createElement('div')
+      cmdWrap.className = 'qa'
+      const cmdHeader = document.createElement('div')
+      cmdHeader.style.fontWeight = '700'
+      cmdHeader.style.marginBottom = '8px'
+      cmdHeader.textContent = 'Important commands / examples (conceptual)'
+      cmdWrap.appendChild(cmdHeader)
+
+      const cmds = COMMANDS[id] || []
+      if(cmds.length){
+        const ul = document.createElement('ul')
+        cmds.forEach(c=>{ const li=document.createElement('li'); li.textContent=c; ul.appendChild(li) })
+        cmdWrap.appendChild(ul)
+      } else {
+        const note = document.createElement('div'); note.className='a'; note.textContent='No specific commands for this node. Focus on concept, one example and 2–3 self-test questions.'; cmdWrap.appendChild(note)
+      }
+
+      detailBody.appendChild(cmdWrap)
+
+      // Questions section: show 2-3 important questions for self-test (no answers), except final 'exam' node which has full Q&A
+      const qwrap = document.createElement('div'); qwrap.className='qa'
+      if(n.id === 'exam'){
+        qwrap.innerHTML = `<div style="font-weight:700;margin-bottom:8px">1-mark questions (30) — short answer (answers provided)</div>`
+        qwrap.appendChild(renderOneMark())
+        qwrap.appendChild(document.createElement('hr'))
+        const twoThreeHeader = document.createElement('div'); twoThreeHeader.style.fontWeight='700'; twoThreeHeader.style.marginTop='12px'; twoThreeHeader.textContent='2-3 mark questions (20) — brief answer (answers provided)'
+        qwrap.appendChild(twoThreeHeader)
+        qwrap.appendChild(renderTwoThreeMark())
+      } else {
+        const qs = (n.questions && n.questions.length) ? n.questions.slice(0,3) : ['Write 2–3 key questions yourself.']
+        qwrap.innerHTML = `<div style="font-weight:700;margin-bottom:8px">Important self-test questions (no answers)</div>`
+        const ul = document.createElement('ul')
+        qs.forEach(q=>{ const li=document.createElement('li'); li.textContent=q; ul.appendChild(li) })
+        qwrap.appendChild(ul)
+      }
+
+      detailBody.appendChild(qwrap)
+      detailBody.scrollTop = 0
+    }
+
+    // Export (print friendly)
+    exportBtn.addEventListener('click', ()=>{ window.print() })
+    resetBtn.addEventListener('click', ()=>{ searchInput.value=''; init(); clearDetails(); })
+
+    // Search
+    searchInput.addEventListener('input', ()=>{
+      const q = searchInput.value.trim().toLowerCase()
+      if(!q){ init(); return }
+      // find matching nodes by label or desc
+      const matches = Object.values(flat).filter(n => (n.label && n.label.toLowerCase().includes(q)) || (n.desc && n.desc.toLowerCase().includes(q)))
+      treeRoot.innerHTML = ''
+      if(matches.length===0){ treeRoot.innerHTML = '<div style="color:var(--muted)">No matches</div>'; return }
+      matches.forEach(m=>renderNode(m, treeRoot))
+    })
+
+    // ------------------
+    // Q&A data and renderers (safe, concise answers)
+    // ------------------
+    function renderOneMark(){
+      const container = document.createElement('div')
+      const qas = oneMarkQA()
+      qas.forEach((qa,i)=>{
+        const qd = document.createElement('div'); qd.style.marginBottom='8px'
+        qd.innerHTML = `<div class="q">${i+1}. ${qa.q}</div><div class="a">${qa.a}</div>`
+        container.appendChild(qd)
+      })
+      return container
+    }
+
+    function renderTwoThreeMark(){
+      const container = document.createElement('div')
+      const qas = twoThreeQA()
+      qas.forEach((qa,i)=>{
+        const qd = document.createElement('div'); qd.style.marginBottom='12px'
+        qd.innerHTML = `<div class="q">${i+1}. ${qa.q}</div><div class="a">${qa.a}</div>`
+        container.appendChild(qd)
+      })
+      return container
+    }
+
+    function oneMarkQA(){
+      // 30 concise conceptual Q&A — safe, non-actionable
+      return [
+        {q:'What does ROP stand for?', a:'Return Oriented Programming.'},
+        {q:'What is msfconsole?', a:'The primary interactive command-line console for Metasploit.'},
+        {q:'What is msfvenom used for?', a:'Generating payloads and shellcode in various formats.'},
+        {q:'Define a payload (Metasploit context).', a:'Code that executes on the target after an exploit succeeds.'},
+        {q:'What is a Meterpreter?', a:'An in-memory, extensible post-exploitation payload.'},
+        {q:'What is an auxiliary module?', a:'A non-exploit module for scanning, enumeration, or services testing.'},
+        {q:'What does PKI stand for?', a:'Public Key Infrastructure.'},
+        {q:'Name a symmetric cipher commonly mentioned with Meterpreter.', a:'AES (Advanced Encryption Standard).'},
+        {q:'What is an encoder?', a:'A tool that transforms payload bytes to avoid simple signature detection.'},
+        {q:'Define staged payload (short).', a:'A small stager first, then a larger stage is delivered.'},
+        {q:'Define stageless payload (short).', a:'The full payload is delivered in one step.'},
+        {q:'What is hashdump (conceptually)?', a:'A Meterpreter capability to extract stored password hashes from a system (requires high privileges).'},
+        {q:'What is the role of a Certificate Authority in PKI?', a:'Issues and signs digital certificates to bind public keys to identities.'},
+        {q:'What does "in-memory" mean for payloads?', a:'Runs in RAM without writing files to disk (reduces traces).'},
+        {q:'Name one common detection approach by defenders.', a:'Signature-based detection of known payload byte patterns.'},
+        {q:'What is the main language Metasploit is written in?', a:'Primarily Ruby.'},
+        {q:'What is the purpose of a NOP sled?', a:'Padding to increase reliability of buffer overflow landing points.'},
+        {q:'Give one safe goal of post-exploitation.', a:'Collect system inventory and evidence for incident response (authorized tests).'},
+        {q:'What is the difference between encoding and encryption?', a:'Encoding alters representation; encryption provides confidentiality with a key.'},
+        {q:'Name one use-case of msfvenom output formats.', a:'Creating a payload executable (e.g., exe, elf) for lab testing.'},
+        {q:'What does "stager" mean conceptually?', a:'A small loader responsible for fetching the larger payload.'},
+        {q:'Why avoid storing payloads on disk in tests?', a:'To reduce forensic traces and simulate real-world stealth considerations.'},
+        {q:'What is an auxiliary scanner used for?', a:'Discovering open services and versions for reconnaissance.'},
+        {q:'What is the SAM in Windows context?', a:'The Security Account Manager database storing account info and hashes.'},
+        {q:'Why is key size important for RSA?', a:'Larger key sizes increase difficulty of factoring and improve security.'},
+        {q:'What is a post module?', a:'A module run against an active session to gather data or escalate privileges.'},
+        {q:'What is a pivot in penetration testing?', a:'Using a compromised host to reach other network segments.'},
+        {q:'What is the high-level role of RSA in secure sessions?', a:'Key exchange / secure negotiation of symmetric keys.'},
+        {q:'What is the main advantage of staged payloads?', a:'Smaller initial footprint that can be stealthier.'},
+        {q:'What is an OPSEC consideration for testers?', a:'Avoid actions that might be misinterpreted as malicious by defenders.'}
+      ]
+    }
+
+    function twoThreeQA(){
+      // 20 concise 2-3 mark conceptual Q&A — safe, explanatory
+      return [
+        {q:'Explain the difference between staged and stageless payloads (2-3 lines).', a:'Staged payloads use a small initial stager to download larger stages, reducing the initial network footprint; stageless payloads send the full payload at once, which is more reliable on flaky networks but larger and easier to fingerprint.'},
+        {q:'Describe Meterpreter and why it is widely used in post-exploitation (3 lines).', a:'Meterpreter is an in-memory payload providing a rich command set and extensions while minimizing disk artifacts. It supports encrypted transport, process migration, file transfer, and credential access, making post-exploitation flexible and stealthy for authorized testing.'},
+        {q:'What is the role of encoders and why they are not a substitute for encryption?', a:'Encoders transform bytes to avoid static signature detection but do not provide confidentiality or integrity guarantees. Encryption uses keys and cryptographic algorithms to protect data from unauthorized reading.'},
+        {q:'Explain the ethical considerations a tester should include when writing an exam answer on Metasploit (2-3 lines).', a:'Always mention authorization, scope, documenting actions, and non-destructive testing. Stress legal/ethical boundaries and the importance of written permission.'},
+        {q:'Compare msfconsole and msfvenom in purpose and use (2-3 lines).', a:'msfconsole is an interface to search, configure, and run modules and manage sessions; msfvenom focuses on payload generation and encoding for use in tests or lab scenarios.'},
+        {q:'High-level: How does PKI support secure communications? (2-3 lines)', a:'PKI binds public keys to identities via certificates issued by trusted CAs, enabling authentication, key exchange, and trust across systems; revocation mechanisms (CRL/OCSP) handle compromised certificates.'},
+        {q:'Explain briefly how Metasploit modules are organized and discovered (2 lines).', a:'Modules are categorized (exploit, auxiliary, payload, post, encoder) and discovered using index/search features in msfconsole or by browsing the modules tree.'},
+        {q:'What are common defender signals that indicate staged payload activity?', a:'Unusual small initial connections followed by subsequent larger payload transfers, or repeated callback patterns to known staging endpoints (behavioral anomalies).'},
+        {q:'Why is AES suitable for encrypting session traffic? (2 lines)', a:'AES is a symmetric cipher offering strong confidentiality with efficient performance; when combined with secure key negotiation it protects in-memory session data.'},
+        {q:'Explain what "in-memory" persistence means and a safe alternative for labs (2 lines).', a:'In-memory persistence keeps code in RAM only, leaving fewer disk traces; for labs, use controlled, documented processes and snapshots rather than real persistence techniques.'},
+        {q:'Define "post-exploitation" and list two safe objectives in an authorized test (2-3 lines).', a:'Post-exploitation involves actions after initial access, such as inventory collection and proof-of-concept evidence gathering; safe objectives include system enumeration and confirming privilege boundaries.'},
+        {q:'Describe a safe reporting approach after running Metasploit in a lab environment (2-3 lines).', a:'Record timeline, modules used, outputs captured, evidence (screenshots/logs), and recommendations; avoid including actionable exploit payloads in shared reports.'},
+        {q:'Explain, at a high level, how an exploit maps to a payload (2 lines).', a:'An exploit triggers vulnerability conditions to reach code execution; the payload is the code delivered by the exploit that performs desired post-exploitation actions.'},
+        {q:'Why are encoders often detected by modern AV? (2 lines)', a:'AVs use heuristics and behavioral analysis; common encoders produce patterns or decoding behavior that heuristics can flag despite byte-level changes.'},
+        {q:'Explain the difference between authentication and non-repudiation in PKI (2 lines).', a:'Authentication confirms identity (via certificates); non-repudiation (via digital signatures) prevents signers from denying actions tied to their private key.'},
+        {q:'List three high-level steps to prepare for an MSF exam question (2-3 lines).', a:'Understand the concept, memorize one clear example, and write concise commands or diagrams only if safe and conceptual.'},
+        {q:'Compare single payload and staged payload trade-offs (2-3 lines).', a:'Single payloads are simpler and better for unreliable connections; staged payloads are smaller initially and can be stealthier but require additional network interaction.'},
+        {q:'What is a registration authority (RA) and how does it differ from a CA? (2-3 lines).', a:'An RA verifies identities and vouches to the CA; the CA issues and signs certificates based on RA verification.'},
+        {q:'Explain why avoiding writing malware-like payloads to disk is a defensive best practice in labs (2 lines).', a:'Writing to disk creates forensic artifacts and potential accidental spread; using in-memory techniques or isolated snapshots reduces risk.'},
+        {q:'Summarize in two lines: why study Metasploit from an academic perspective?', a:'It teaches exploitation concepts, payload design, and defensive detection methods, helping build both offensive skills and defensive hardening knowledge.'}
+      ]
+    }
+
+    // initial select root
+    // delay to ensure rendering
+    setTimeout(()=>selectNode('metasploit'),120)
+
+  </script>
+</body>
+</html>
